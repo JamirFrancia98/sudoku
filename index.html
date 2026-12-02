@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sudoku Estudio — Básico, Intermedio y Pro</title>
+    <meta name="description" content="Sudoku con tres niveles de dificultad real, notas, pistas razonadas y guardado automático. Hecho por Jamir Francia." />
+    <meta name="theme-color" content="#FCF9F4" />
+    <meta property="og:title" content="Sudoku Estudio" />
+    <meta property="og:description" content="Sudoku con tres niveles de dificultad real, notas, pistas razonadas y guardado automático." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23004534'/%3E%3Cpath d='M12 6v20M20 6v20M6 12h20M6 20h20' stroke='%23FCF9F4' stroke-width='2'/%3E%3C/svg%3E" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="bg-surface text-on-surface font-body antialiased">
+    <div class="flex min-h-screen flex-col">
+      <!-- Cabecera -->
+      <header class="border-b border-outline-variant bg-surface-container-low">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-gutter-md gap-y-gutter-sm px-gutter-md py-gutter-sm sm:px-gutter-lg sm:py-gutter-md">
+          <div class="order-1 flex items-center gap-gutter-sm sm:gap-gutter-md">
+            <div class="flex size-9 shrink-0 items-center justify-center rounded-sm bg-primary text-on-primary">
+              <span class="icon" aria-hidden="true" data-icon="grid_on"></span>
+            </div>
+            <div>
+              <h1 class="font-headline text-headline-md leading-tight">Sudoku Estudio</h1>
+              <p class="hidden text-body-sm text-on-surface-variant sm:block">Avances guardados automáticamente por nivel</p>
+            </div>
+          </div>
+
+          <div role="tablist" aria-label="Niveles de Sudoku" id="level-tabs" class="order-3 flex w-full items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container p-gutter-xs sm:order-2 sm:mx-auto sm:w-auto">
+            <button role="tab" type="button" data-level="basico" class="level-tab flex-1 rounded-full px-gutter-md py-gutter-xs text-label-lg transition-colors duration-120 sm:flex-none">Básico</button>
+            <button role="tab" type="button" data-level="intermedio" class="level-tab flex-1 rounded-full px-gutter-md py-gutter-xs text-label-lg transition-colors duration-120 sm:flex-none">Intermedio</button>
+            <button role="tab" type="button" data-level="pro" class="level-tab flex-1 rounded-full px-gutter-md py-gutter-xs text-label-lg transition-colors duration-120 sm:flex-none">Pro</button>
+          </div>
+
+          <span id="save-badge" role="status" class="order-2 ml-auto inline-flex items-center sm:order-3 sm:ml-0 gap-gutter-xs rounded-full bg-success-container px-gutter-sm py-gutter-xs text-label-sm text-on-success-container">
+            <span id="save-dot" class="size-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span id="save-text">Guardado</span>
+          </span>
+        </div>
+      </header>
+
+      <main class="mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-start gap-gutter-md px-gutter-md py-gutter-md sm:gap-gutter-lg sm:px-gutter-lg sm:py-gutter-lg lg:grid-cols-12">
+        <!-- Avances por nivel -->
+        <aside class="hidden flex-col gap-gutter-md sm:flex lg:col-span-3" aria-labelledby="progress-title">
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 id="progress-title" class="font-headline text-headline-md">Tus avances</h2>
+            <span class="text-body-sm text-on-surface-variant">3 niveles</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-sm lg:grid-cols-1">
+            <button type="button" data-level-card="basico" class="level-card flex flex-col gap-gutter-sm rounded-md border p-gutter-sm text-left transition-colors duration-120 sm:p-gutter-md"></button>
+            <button type="button" data-level-card="intermedio" class="level-card flex flex-col gap-gutter-sm rounded-md border p-gutter-sm text-left transition-colors duration-120 sm:p-gutter-md"></button>
+            <button type="button" data-level-card="pro" class="level-card flex flex-col gap-gutter-sm rounded-md border p-gutter-sm text-left transition-colors duration-120 sm:p-gutter-md"></button>
+          </div>
+
+          <article class="hidden flex-col gap-gutter-xs rounded-md border border-outline-variant bg-surface-container-low p-gutter-md lg:flex">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="text-label-lg">Cambio sin pérdida</h3>
+              <span class="icon text-primary" aria-hidden="true" data-icon="bookmark_added"></span>
+            </header>
+            <p class="text-body-sm text-pretty text-on-surface-variant">Puedes cambiar entre Básico, Intermedio y Pro en cualquier momento; cada tablero conserva sus números, notas y tiempo.</p>
+          </article>
+        </aside>
+
+        <!-- Tablero -->
+        <section class="flex flex-col items-center gap-gutter-md lg:col-span-6" aria-label="Tablero de Sudoku">
+          <div class="flex w-full max-w-[520px] items-center justify-between gap-gutter-md px-gutter-xs">
+            <div class="flex items-center gap-gutter-sm">
+              <span id="level-label" class="font-headline text-headline-md">Básico</span>
+              <span id="mistakes-badge" class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-gutter-sm py-gutter-xs text-label-sm tabular-nums">0 / 3 errores</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span id="timer" class="font-mono text-mono-md tabular-nums" aria-label="Tiempo">00:00</span>
+              <button id="pause-btn" type="button" aria-label="Pausar" class="inline-flex size-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container transition-colors duration-120 hover:bg-surface-container-high">
+                <span id="pause-icon" class="icon" aria-hidden="true" data-icon="pause"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="relative aspect-square w-full max-w-[520px] rounded-md border-2 border-on-surface bg-surface-container-lowest p-gutter-xs">
+            <div id="board" class="board size-full overflow-hidden rounded-sm border border-on-surface" role="grid" aria-label="Cuadrícula de Sudoku de 9 por 9" aria-describedby="board-help"></div>
+            <p id="board-help" class="sr-only">Usa las flechas para moverte, los números del 1 al 9 para escribir, N para notas y Retroceso para borrar.</p>
+
+            <div id="overlay-loading" class="overlay absolute inset-0 z-10 flex flex-col items-center justify-center gap-gutter-sm rounded-md bg-surface-container-lowest/95 p-gutter-xl text-center" hidden>
+              <span class="icon text-display-lg text-primary motion-safe:animate-pulse" aria-hidden="true" data-icon="grid_on"></span>
+              <p id="loading-text" class="text-body-md text-on-surface-variant">Preparando tablero…</p>
+            </div>
+
+            <div id="overlay-pause" class="overlay absolute inset-0 z-10 flex flex-col items-center justify-center gap-gutter-md rounded-md bg-surface-container-lowest/95 p-gutter-xl text-center" hidden>
+              <span class="icon text-display-lg text-primary" aria-hidden="true" data-icon="pause_circle"></span>
+              <h3 class="font-headline text-headline-md">Partida en pausa</h3>
+              <p class="max-w-prose text-body-md text-on-surface-variant">Tu avance y cronómetro están guardados. Retoma cuando quieras.</p>
+              <button id="resume-btn" type="button" class="rounded-full bg-primary px-gutter-lg py-gutter-sm text-label-lg text-on-primary transition-colors duration-120 hover:bg-primary-container">Reanudar partida</button>
+            </div>
+
+            <div id="overlay-won" class="overlay absolute inset-0 z-10 flex flex-col items-center justify-center gap-gutter-md rounded-md bg-surface-container-lowest/95 p-gutter-xl text-center" hidden>
+              <span class="icon text-display-lg text-accent" aria-hidden="true" data-icon="trophy"></span>
+              <h3 class="font-headline text-headline-lg">¡Tablero completado!</h3>
+              <p id="won-text" class="max-w-prose text-body-md text-on-surface-variant"></p>
+              <p id="won-record" class="rounded-full bg-secondary-container px-gutter-sm py-gutter-xs text-label-sm text-on-secondary-container" hidden>Nuevo mejor tiempo</p>
+              <button id="won-new-btn" type="button" class="rounded-full bg-primary px-gutter-lg py-gutter-sm text-label-lg text-on-primary transition-colors duration-120 hover:bg-primary-container">Jugar otro tablero</button>
+            </div>
+
+            <div id="overlay-lost" class="overlay absolute inset-0 z-10 flex flex-col items-center justify-center gap-gutter-md rounded-md bg-surface-container-lowest/95 p-gutter-xl text-center" hidden>
+              <span class="icon text-display-lg text-error" aria-hidden="true" data-icon="heart_broken"></span>
+              <h3 class="font-headline text-headline-lg">Partida terminada</h3>
+              <p class="max-w-prose text-body-md text-on-surface-variant">Has llegado a 3 errores. Puedes reintentar este mismo tablero o empezar uno nuevo.</p>
+              <div class="flex flex-wrap justify-center gap-gutter-sm">
+                <button id="lost-retry-btn" type="button" class="rounded-full bg-primary px-gutter-lg py-gutter-sm text-label-lg text-on-primary transition-colors duration-120 hover:bg-primary-container">Reintentar tablero</button>
+                <button id="lost-new-btn" type="button" class="rounded-full border border-outline-variant bg-surface-container px-gutter-lg py-gutter-sm text-label-lg transition-colors duration-120 hover:bg-surface-container-high">Nueva partida</button>
+              </div>
+            </div>
+          </div>
+
+          <p id="message" class="min-h-5 w-full empty:min-h-0 sm:empty:min-h-5 max-w-[520px] px-gutter-xs text-center text-body-md text-on-surface-variant" aria-live="polite"></p>
+        </section>
+
+        <!-- Controles -->
+        <aside class="flex flex-col gap-gutter-md lg:col-span-3" aria-labelledby="controls-title">
+          <h2 id="controls-title" class="sr-only font-headline text-headline-md lg:not-sr-only">Controles</h2>
+
+          <div class="grid grid-cols-4 gap-gutter-sm lg:grid-cols-2">
+            <button id="undo-btn" type="button" class="tool-btn flex flex-col items-center justify-center gap-gutter-xs rounded-base border border-outline-variant bg-surface-container-lowest p-gutter-sm transition-colors duration-120 hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50">
+              <span class="icon text-primary" aria-hidden="true" data-icon="undo"></span>
+              <span class="text-label-sm">Deshacer</span>
+            </button>
+            <button id="erase-btn" type="button" class="tool-btn flex flex-col items-center justify-center gap-gutter-xs rounded-base border border-outline-variant bg-surface-container-lowest p-gutter-sm transition-colors duration-120 hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50">
+              <span class="icon text-primary" aria-hidden="true" data-icon="backspace"></span>
+              <span class="text-label-sm">Borrar</span>
+            </button>
+            <button id="notes-btn" type="button" aria-pressed="false" class="tool-btn flex flex-col items-center justify-center gap-gutter-xs rounded-base border p-gutter-sm transition-colors duration-120">
+              <span class="flex items-center gap-gutter-xs">
+                <span class="icon text-primary" aria-hidden="true" data-icon="edit_note"></span>
+                <span id="notes-pill" class="rounded-full px-gutter-xs text-label-sm">OFF</span>
+              </span>
+              <span class="text-label-sm">Notas</span>
+            </button>
+            <button id="hint-btn" type="button" class="tool-btn flex flex-col items-center justify-center gap-gutter-xs rounded-base border border-outline-variant bg-surface-container-lowest p-gutter-sm transition-colors duration-120 hover:bg-surface-container-low disabled:cursor-not-allowed disabled:opacity-50">
+              <span class="flex items-center gap-gutter-xs">
+                <span class="icon text-accent" aria-hidden="true" data-icon="lightbulb"></span>
+                <span id="hints-pill" class="rounded-full bg-secondary-container px-gutter-xs font-mono text-label-sm tabular-nums text-on-secondary-container">3</span>
+              </span>
+              <span class="text-label-sm">Pista</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm rounded-md border border-outline-variant bg-surface-container-low p-gutter-sm sm:p-gutter-md">
+            <div class="flex items-center justify-between">
+              <span class="text-label-sm text-on-surface-variant">Teclado numérico</span>
+              <span class="text-body-sm text-on-surface-variant">Quedan</span>
+            </div>
+            <div id="numpad" class="grid grid-cols-9 gap-gutter-xs lg:grid-cols-3" role="group" aria-label="Números del 1 al 9"></div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <button id="new-btn" type="button" class="inline-flex w-full items-center justify-center gap-gutter-sm rounded-full bg-primary px-gutter-lg py-gutter-sm text-label-lg text-on-primary transition-colors duration-120 hover:bg-primary-container">
+              <span class="icon" aria-hidden="true" data-icon="add_circle"></span>
+              Nueva partida
+            </button>
+            <button id="restart-btn" type="button" class="inline-flex w-full items-center justify-center gap-gutter-sm rounded-full border border-outline-variant bg-surface-container px-gutter-lg py-gutter-sm text-label-lg transition-colors duration-120 hover:bg-surface-container-high">
+              <span class="icon" aria-hidden="true" data-icon="restart_alt"></span>
+              Reiniciar tablero
+            </button>
+          </div>
+
+          <details class="hidden rounded-md border border-outline-variant bg-surface-container-low p-gutter-md text-body-sm text-on-surface-variant sm:block">
+            <summary class="flex cursor-pointer items-center gap-gutter-xs text-label-lg text-on-surface">
+              <span class="icon text-primary" aria-hidden="true" data-icon="keyboard"></span>
+              Atajos de teclado
+            </summary>
+            <dl class="mt-gutter-sm grid grid-cols-[auto_1fr] gap-x-gutter-md gap-y-gutter-xs">
+              <dt class="font-mono">1–9</dt><dd>Escribir número</dd>
+              <dt class="font-mono">Flechas</dt><dd>Moverse por el tablero</dd>
+              <dt class="font-mono">N</dt><dd>Activar o desactivar notas</dd>
+              <dt class="font-mono">Retroceso</dt><dd>Borrar</dd>
+              <dt class="font-mono">Ctrl/⌘ Z</dt><dd>Deshacer</dd>
+              <dt class="font-mono">P</dt><dd>Pausar o reanudar</dd>
+            </dl>
+          </details>
+        </aside>
+      </main>
+
+      <!-- Sudokus realizados -->
+      <section class="border-t border-outline-variant bg-surface-container-low" aria-labelledby="history-title">
+        <div class="mx-auto flex w-full max-w-6xl flex-col gap-gutter-md px-gutter-md py-gutter-lg sm:px-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex items-baseline gap-gutter-sm">
+              <h2 id="history-title" class="font-headline text-headline-md">Sudokus realizados</h2>
+              <span id="history-count" class="text-body-sm tabular-nums text-on-surface-variant"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div id="history-filters" role="group" aria-label="Filtrar por nivel" class="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container p-gutter-xs">
+                <button type="button" data-filter="todos" class="history-filter rounded-full px-gutter-sm py-gutter-xs text-label-sm transition-colors duration-120">Todos</button>
+                <button type="button" data-filter="basico" class="history-filter rounded-full px-gutter-sm py-gutter-xs text-label-sm transition-colors duration-120">Básico</button>
+                <button type="button" data-filter="intermedio" class="history-filter rounded-full px-gutter-sm py-gutter-xs text-label-sm transition-colors duration-120">Intermedio</button>
+                <button type="button" data-filter="pro" class="history-filter rounded-full px-gutter-sm py-gutter-xs text-label-sm transition-colors duration-120">Pro</button>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <button id="history-prev" type="button" aria-label="Anteriores" class="inline-flex size-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container transition-colors duration-120 hover:bg-surface-container-high">
+                  <span class="icon" aria-hidden="true" data-icon="chevron_left"></span>
+                </button>
+                <button id="history-next" type="button" aria-label="Siguientes" class="inline-flex size-9 items-center justify-center rounded-full border border-outline-variant bg-surface-container transition-colors duration-120 hover:bg-surface-container-high">
+                  <span class="icon" aria-hidden="true" data-icon="chevron_right"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="history" class="flex snap-x snap-mandatory gap-gutter-md overflow-x-auto scroll-smooth pb-gutter-xs" tabindex="0" aria-label="Lista de sudokus realizados"></div>
+        </div>
+      </section>
+
+      <footer class="border-t border-outline-variant">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-gutter-sm px-gutter-md py-gutter-md text-body-sm text-on-surface-variant sm:px-gutter-lg">
+          <p>Hecho por <a class="text-primary underline-offset-2 hover:underline" href="https://jamirfrancia98.github.io/">Jamir Francia</a></p>
+          <a class="text-primary underline-offset-2 hover:underline" href="https://github.com/JamirFrancia98/sudoku">Código en GitHub</a>
+        </div>
+      </footer>
+    </div>
+
+    <dialog id="confirm-dialog" class="m-auto w-[min(92vw,400px)] rounded-lg border border-outline-variant bg-surface p-gutter-lg text-on-surface" aria-labelledby="confirm-title">
+      <form method="dialog" class="flex flex-col gap-gutter-md">
+        <h2 id="confirm-title" class="font-headline text-headline-md"></h2>
+        <p id="confirm-text" class="text-body-md text-on-surface-variant"></p>
+        <div class="flex justify-end gap-gutter-sm">
+          <button value="cancel" class="rounded-full border border-outline-variant bg-surface-container px-gutter-md py-gutter-sm text-label-lg hover:bg-surface-container-high">Cancelar</button>
+          <button id="confirm-ok" value="ok" class="rounded-full bg-primary px-gutter-md py-gutter-sm text-label-lg text-on-primary hover:bg-primary-container"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+  </body>
+</html>
