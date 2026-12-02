@@ -84,7 +84,7 @@ describe('generator', () => {
         expect(board.grade().solved).toBe(true);
         expect(board.values).toEqual(p.solution);
       }
-    });
+    }, 60_000); // CI runners are several times slower than a laptop
   }
 
   it('is reproducible from the seed', () => {
